@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#0E1417" />
+<title>Exame de Faixa · Prep</title>
+<style>
+  :root{
+    --bg:#0E1417; --panel:#161E22; --panel2:#1C262B; --line:#2A363C;
+    --text:#E7EDEA; --muted:#8A9AA0; --faint:#5C6B71;
+    --accent:#57B6A6; --signal:#E8633A; --warn:#D9A441;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; background:var(--bg); color:var(--text); font-family:var(--sans);
+    font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased;}
+  #app{max-width:520px; margin:0 auto; padding:0 16px calc(96px + env(safe-area-inset-bottom));}
+  button{font-family:var(--sans); cursor:pointer; color:inherit;}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+  input{font-family:var(--sans);}
+  ::selection{background:var(--accent); color:var(--bg);}
+  .mono{font-family:var(--mono);}
+  .lbl{font-family:var(--mono); font-size:10px; letter-spacing:1px; color:var(--faint);
+    text-transform:uppercase; margin-bottom:2px;}
+  header{padding:22px 0 8px;}
+  h1{margin:4px 0 0; font-weight:600; font-size:26px; letter-spacing:-.5px;}
+  .eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:2px; color:var(--faint); text-transform:uppercase;}
+  .sub{font-family:var(--mono); font-size:12.5px; color:var(--muted); margin-top:4px;}
+  nav{display:flex; gap:2px; margin:18px 0 14px; border-bottom:1px solid var(--line);}
+  nav button{flex:1; background:none; border:none; padding:10px 0; color:var(--faint);
+    font-size:13px; border-bottom:2px solid transparent; margin-bottom:-1px;}
+  nav button.on{color:var(--text); font-weight:600; border-bottom-color:var(--accent);}
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:12px;}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:11px; overflow:hidden;}
+  .card.done{border-color:rgba(87,182,166,.4);}
+  .dayhead{width:100%; display:flex; align-items:center; gap:12px; padding:12px 14px;
+    background:none; border:none; text-align:left;}
+  .daytag{font-family:var(--mono); font-size:11px; color:var(--faint); width:26px; flex:0 0 auto;}
+  .stripe{width:3px; align-self:stretch; border-radius:3px; flex:0 0 auto;}
+  .sname{font-size:14.5px; font-weight:500;}
+  .splace{font-family:var(--mono); font-size:11px; color:var(--faint);}
+  .chev{color:var(--faint); font-size:12px; transition:transform .15s;}
+  .detail{padding:0 14px 14px 55px;}
+  .row{margin-top:8px;}
+  .row .v{font-size:13px; line-height:1.45;}
+  .sub-item{margin-top:6px; padding-left:10px; border-left:2px solid var(--line);}
+  .sub-item .t{font-size:13px; font-weight:500;}
+  .sub-item .d{font-size:12px; color:var(--muted); line-height:1.4;}
+  .why{margin-top:8px; font-size:12px; color:var(--muted); line-height:1.45; font-style:italic;}
+  .btn{width:100%; padding:9px 0; border-radius:8px; border:1px solid var(--accent);
+    background:rgba(87,182,166,.1); color:var(--accent); font-weight:600; font-size:13.5px;}
+  .swapchip{padding:5px 10px; border-radius:7px; font-size:11.5px; border:1px solid var(--line);
+    background:transparent; color:var(--muted);}
+  .swapchip.on{border-color:var(--accent); background:rgba(87,182,166,.12); color:var(--text);}
+  .h2{margin:0; font-size:15px; font-weight:600;}
+  .inp{width:100%; padding:11px 12px; border-radius:8px; background:var(--panel);
+    border:1px solid var(--line); color:var(--text); font-size:14px;}
+  .fb{display:flex; gap:8px; align-items:flex-start; border-radius:9px; padding:9px 11px;
+    background:var(--panel); border:1px solid var(--line);}
+  .fb.warn{background:rgba(217,164,65,.08); border-color:rgba(217,164,65,.3);}
+  .dot{width:6px;height:6px;border-radius:6px;margin-top:6px;flex:0 0 auto;}
+  .empty{background:var(--panel); border:1px dashed var(--line); border-radius:11px;
+    padding:20px 16px; font-size:13px; color:var(--muted); line-height:1.5; text-align:center;}
+  .scrim{position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:50;
+    display:flex; align-items:flex-end; justify-content:center;}
+  .sheet{width:100%; max-width:520px; background:var(--panel2); border:1px solid var(--line);
+    border-bottom:none; border-radius:16px 16px 0 0; padding:18px 18px calc(28px + env(safe-area-inset-bottom));
+    max-height:88vh; overflow-y:auto;}
+  .grab{width:36px;height:4px;background:var(--line);border-radius:4px;margin:0 auto 14px;}
+  .rpe{display:grid; grid-template-columns:repeat(10,1fr); gap:4px; margin-top:6px;}
+  .rpe button{padding:10px 0; border-radius:7px; font-family:var(--mono); font-size:13px;
+    border:1px solid var(--line); background:transparent; color:var(--muted); font-weight:600;}
+  .rpe button.on{border-color:var(--accent); background:var(--accent); color:var(--bg);}
+  .primary{width:100%; margin-top:20px; padding:13px 0; border-radius:10px; border:none;
+    background:var(--accent); color:var(--bg); font-weight:700; font-size:15px;}
+  .primary:disabled{opacity:.4;}
+  .fab{position:fixed; left:50%; transform:translateX(-50%);
+    bottom:calc(18px + env(safe-area-inset-bottom)); padding:12px 22px; border-radius:30px;
+    border:none; background:var(--signal); color:#fff; font-weight:700; font-size:14px;
+    box-shadow:0 6px 20px rgba(232,99,58,.35); z-index:40;}
+  .std{padding:13px 14px;}
+  .bar{height:7px; background:var(--panel2); border-radius:7px; overflow:hidden; margin-top:9px;}
+  .bar > i{display:block; height:100%; border-radius:7px;}
+  .badge{flex:0 0 auto; font-family:var(--mono); font-size:9.5px; letter-spacing:.5px;
+    text-transform:uppercase; border-radius:5px; padding:2px 6px;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ===================== modelo de dados ===================== */
+const KEY="krav3k:v2";
+const DEFAULT={model:"A", timeTrials:[], standards:{}, logs:[], overrides:{}};
+function load(){ try{const r=localStorage.getItem(KEY); return r?{...DEFAULT,...JSON.parse(r)}:{...DEFAULT};}catch(e){return {...DEFAULT};} }
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){console.error(e);} }
+let S=load();
+
+/* ---- Sync Supabase (Apple Health via Atalhos) ---- */
+const CONFIG={ SUPABASE_URL:"", SUPABASE_ANON_KEY:"" }; /* ← cole tua Project URL e anon key */
+let IMPORTED=[]; let SYNC={state:"off", msg:"Sync desligado — preencha CONFIG no topo do arquivo."};
+const HK_MAP={
+  "Functional Strength Training":{app:"circuito", label:"Circuito (força funcional)"},
+  "Traditional Strength Training":{app:"academia", label:"Academia (peso)"},
+  "Martial Arts":{app:"krav", label:"Krav Maga"},
+  "Running":{app:"corrida", label:"Corrida"},
+  "Walking":{app:"caminhada", label:"Caminhada"},
+};
+function hkInfo(t){ return HK_MAP[t]||{app:"outro", label:t||"Treino"}; }
+function paceKm(sec,m){ if(!sec||!m) return ""; const p=sec/(m/1000); return `${Math.floor(p/60)}:${pad(Math.round(p%60))}/km`; }
+function fmtDur(sec){ if(!sec) return ""; const m=Math.round(sec/60); return m>=60?`${Math.floor(m/60)}h${pad(m%60)}`:`${m} min`; }
+async function syncHealth(){
+  if(!CONFIG.SUPABASE_URL||!CONFIG.SUPABASE_ANON_KEY){ SYNC={state:"off",msg:"Sync desligado — preencha CONFIG no topo do arquivo."}; return render(); }
+  SYNC={state:"loading",msg:"Sincronizando…"}; render();
+  try{
+    const url=`${CONFIG.SUPABASE_URL}/rest/v1/krav3k_workouts?select=*&order=start_time.desc&limit=200`;
+    const r=await fetch(url,{headers:{apikey:CONFIG.SUPABASE_ANON_KEY, Authorization:"Bearer "+CONFIG.SUPABASE_ANON_KEY}});
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    IMPORTED=await r.json();
+    SYNC={state:"ok",msg:`${IMPORTED.length} treinos`};
+  }catch(e){ SYNC={state:"err",msg:"Falha no sync: "+e.message}; }
+  render();
+}
+
+const TARGET_SEC=900, DIST_M=3000;
+const DAYS=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+const pad=n=>String(n).padStart(2,"0");
+const clock=s=>`${Math.floor(s/60)}:${pad(Math.round(s%60))}`;
+const pace=s=>{const p=s/(DIST_M/1000);return `${Math.floor(p/60)}:${pad(Math.round(p%60))}/km`;};
+const todayISO=()=>new Date().toISOString().slice(0,10);
+const weekKey=d=>{const t=new Date(d+"T00:00:00");const k=(t.getDay()+6)%7;t.setDate(t.getDate()-k);return t.toISOString().slice(0,10);};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ===================== conteúdo ===================== */
+const QSETS=[
+  {l:"5–6 × 1000 m no esforço de 3K", d:"RPE 8–9 · 2–3 min trote. A mais específica pro evento. Progride o pace até 5:00/km."},
+  {l:"5 × 3 min forte", d:"RPE 8–9 · 2 min trote. Acumula tempo perto do VO2 max."},
+  {l:"4 × 4 min a ~90–95% FCmáx", d:"RPE 8 · 3 min trote. Molde Helgerud — máximo ganho de VO2 max por minuto."},
+];
+const BATTERY=[
+  {n:"Barras fixas", s:"4–5 séries submáximas (pronada). Some o total de reps da semana e empurre pra cima."},
+  {n:"Dips de tríceps", s:"4 séries submáximas. Amplitude completa, controle na descida."},
+  {n:"Flexões", s:"4 séries. Se 20 corridas ainda pesam, fracione (4×12) e reduza descanso."},
+  {n:"Isometria de antebraço", s:"Holds progressivos. Aumente o tempo de sustentação antes da carga."},
+  {n:"Abdominal remador", s:"3–4 × 15–20, pernas SEMPRE flexionadas — exatamente como no exame."},
+];
+const LEG_STRENGTH=[
+  {n:"Agachamento / terra pesado", s:"3–4 × 5, carga alta. Capacidade de tendão e economia de corrida."},
+  {n:"Pliometria (saltos)", s:"3–4 × 5. Rigidez elástica + explosão que transfere pro Krav. Superfície que absorve."},
+];
+const LEG_PREHAB=[
+  {n:"Excêntrico de panturrilha", s:"3 × 12–15, descida lenta. Resiliência de Aquiles sob aumento de volume."},
+  {n:"Curl nórdico / isquiotibiais", s:"3 × 6, controle excêntrico. Capacidade posterior."},
+  {n:"Unilateral + equilíbrio", s:"Afundo / agachamento unilateral + apoio único. Glúteo médio e estabilidade de joelho."},
+];
+const PULL_ONLY=[
+  {n:"Barras fixas", s:"A lacuna: no Krav você não puxa nada. Provável padrão mais distante do exame. Séries submáximas frequentes; teste o máximo fresco à parte."},
+];
+const PULLDIPS=[
+  {n:"Barras fixas", s:"Puxar — o que o Krav não dá. Volume submáximo; some as reps da semana e empurre pra cima."},
+  {n:"Dips em paralelas", s:"Krav faz flexão diamante, não dip. Padrão do exame não-treinado hoje — precisa entrar. 4 séries, amplitude completa, descida controlada."},
+  {n:"Isometria de antebraço", s:"Padrão do exame (3 reps). Holds progressivos — me diz o exercício exato pra eu fixar o alvo."},
+];
+
+const SESS={
+  quality:{name:"Corrida — Qualidade", place:"esteira 1%", color:"var(--signal)", type:"quality",
+    warmup:"12–15 min trote fácil + 4 strides (15–20 s) acelerando.", cooldown:"10 min muito fácil.",
+    why:"Teu evento de ~15 min roda perto da velocidade do VO2 max — qualidade e específico são a mesma coisa aqui."},
+  long:{name:"Corrida longa fácil", place:"rua se der", color:"var(--accent)", type:"long",
+    main:"40–60 min conversacional · RPE 3–4 · ~6:45–7:30/km.",
+    why:"Constrói débito cardíaco e economia que correr 1–2× casual não dá. O erro nº1 é correr isto rápido. Resista."},
+  calisLeg:{name:"Academia — pernas + puxar", place:"complemento do Krav", color:"var(--warn)", type:"strength",
+    why:"Krav já satura flexão e abdominal — a academia não repete. Aqui é o que o tatame não dá: pernas pesadas + pliometria (capacidade e economia) e barra fixa, a única coisa que não se puxa em lugar nenhum no Krav. Longe da corrida de qualidade."},
+  calisUpper:{name:"Academia — puxar + dips + prehab", place:"complemento do Krav", color:"var(--warn)", type:"strength",
+    why:"Foco nos padrões do exame que o Krav perde: barra (puxar), dips (≠ flexão diamante) e isometria de antebraço — mais prehab de perna. Flexão e abdominal ficam de fora: Krav entrega 30–50 de cada por sessão."},
+  krav:{name:"Krav Maga", place:"seg–qui", color:"var(--muted)", type:"krav",
+    main:"Entrega ~40–50 remadores + 10 canivetes + 30–45 flexões (3 pegadas) + explosivo + grip isométrico por sessão. Por isso a academia não repete flexão/abdominal — foca o que falta: puxar, dips, pernas.",
+    why:"Sem especificidade pra corrida, mas é o teu esporte. Nunca imediatamente antes da qualidade."},
+  beach:{name:"Beach tennis / vôlei", place:"flex · fim de semana", color:"var(--warn)", type:"beach",
+    main:"Substitui o slot de força do domingo ou empurra o longo pro outro dia. Não soma por cima.",
+    why:"Condicionamento intermitente que sobrepõe ao Krav. Pela presença, dos melhores treinos — só não deixe comer teu descanso."},
+  off:{name:"Descanso real", place:"", color:"var(--faint)", type:"off",
+    main:"Recuperação. O primeiro sistema a degradar sob overreaching é a cognição — tua moeda no Step 2.",
+    why:"Único dia de folga: protegido de forma inegociável."},
+};
+
+/* opções pra trocar treino do dia */
+const SWAP_OPTS=[
+  ["quality","Qualidade"],["long","Longo"],["calisLeg","Força pernas"],
+  ["calisUpper","Força superior"],["krav","Krav"],["beach","Beach"],["off","Folga"],
+];
+
+/* padrões do exame */
+const EXAM=[
+  {key:"run",     name:"Corrida 3 km",            target:"15:00", kind:"time"},
+  {key:"pullups", name:"Barras fixas",            target:10, unit:"reps"},
+  {key:"dips",    name:"Dips de tríceps",         target:10, unit:"reps"},
+  {key:"pushups", name:"Flexões",                 target:20, unit:"reps"},
+  {key:"forearm", name:"Isometria de antebraço",  target:3,  unit:"reps"},
+  {key:"rower",   name:"Abdominal remador (pernas flexionadas)", target:60, unit:"reps"},
+];
+
+/* modelos — Krav só seg–qui · quarta = descanso · força pesada longe da qualidade */
+const MODELS={
+  A:{week:["quality","krav","off","krav","calisLeg","long","calisUpper"], note:"Krav Ter & Qui · qualidade segunda · pernas pesadas sexta"},
+  B:{week:["krav","krav","off","quality","calisUpper","long","calisLeg"], note:"Krav Seg & Ter · qualidade quinta (fresca) · pernas pesadas domingo"},
+};
+
+/* auditoria */
+const AUDIT=[
+  {d:"Qualidade = intervalos no esforço de 3K (não Zona 2 pura)", b:"evidência",
+   w:"Correndo 1–2×/semana você não iguala volume — intensidade é a alavanca por minuto. Reviews: ganho de VO2 max equivalente entre HIIT e contínuo SÓ com volume igualado.", r:[2,3,5]},
+  {d:"Molde 4×4 a ~90–95% FCmáx", b:"evidência",
+   w:"Maior ganho de VO2 max por minuto em corredores treinados (base Helgerud).", r:[10]},
+  {d:"Base de corrida fácil (longo) como motor", b:"evidência",
+   w:"Volume sustenta o teto; sem ele os ganhos de intervalo não se mantêm.", r:[1,6]},
+  {d:"Pernas: força pesada + pliometria + prehab nas 2 sessões", b:"evidência",
+   w:"Indo de casual pra estrutura, o pico de carga é o vetor de lesão. Força reduz lesão de overuse; pliometria melhora economia. Krav carrega perna, mas não é excêntrico controlado. (Correção: a versão anterior tirou perna por agenda — foi erro.)", r:[4,11]},
+  {d:"Academia = complemento do Krav, não duplicata", b:"julgamento",
+   w:"O Krav entrega ~50 remadores + 10 canivetes + 30–45 flexões (3 pegadas) + explosivo por sessão, 2×/semana. Repetir isso na academia é volume-lixo e rouba recuperação. A academia foca o que o Krav não treina: puxar (barra), dips e pernas pesadas. (Revisão a partir do teu relato real de treino.)", r:[]},
+  {d:"Progressão gradual de volume/intensidade", b:"julgamento",
+   w:"O maior fator de lesão não é falta de força — é estourar carga. Força é o seguro; não subir rápido demais é a apólice.", r:[11]},
+  {d:"1 corrida dura/semana (não 3, como guias genéricos)", b:"julgamento",
+   w:"Guias de VO2 max são pra atleta profissional. Somado a Krav + força + Step 2, 3 sessões duras = overreaching.", r:[]},
+  {d:"Sem trabalho de durabilidade", b:"evidência",
+   w:"Durabilidade é queda do %VO2max ao longo de horas — problema de maratona. Em 15 min não existe.", r:[7,8]},
+  {d:"Bateria submáxima, não falha constante", b:"julgamento",
+   w:"Volume consistente progride mais e recupera melhor que falha toda sessão — importa sob carga cognitiva.", r:[]},
+  {d:"Quarta = descanso fixo · qualidade nunca pós-Krav", b:"julgamento",
+   w:"Guarda-corpo de recuperação sob Step 2. Vem da tua rotina, não de RCT.", r:[]},
+  {d:"Esteira a 1% de inclinação", b:"convenção",
+   w:"1% aproxima o custo da corrida de rua; e o treino que você adere supera o ideal que você pula.", r:[9]},
+];
+const REFS=[
+  "Bacon AP et al. VO2max trainability and HIIT: meta-analysis. PLoS One. 2013.",
+  "Milanović Z et al. HIIT vs Continuous Endurance Training for VO2max. Sports Med. 2015.",
+  "Crowley E et al. Exercise Training Intensity on VO2max in Healthy Adults. Transl Sports Med. 2022.",
+  "Mølmen KS, Rønnestad BR. Advances in interval training for endurance athletes. Appl Physiol Nutr Metab.",
+  "Yang Q et al. Interval training methods on oxygen uptake: network meta-analysis. BMC Sports Sci Med Rehabil. 2025.",
+  "Silva Oliveira P et al. Polarized vs other endurance intensity distribution. Sports Med.",
+  "Maunder EA et al. The Importance of 'Durability' in Endurance Athletes. Sports Med. 2021.",
+  "Jones AM, Kirby BS. Physiological Resilience. Scand J Med Sci Sports. 2025.",
+  "Bassett DR Jr, Howley ET. Limiting factors for maximum oxygen uptake. Med Sci Sports Exerc. 2000.",
+  "Helgerud J et al. Aerobic high-intensity intervals improve VO2max. Med Sci Sports Exerc. 2007.",
+  "Lauersen JB et al. Strength training reduces sports injuries: systematic review & meta-analysis. Br J Sports Med. 2014 / 2018.",
+];
+
+/* ===================== estado de UI ===================== */
+let TAB="semana", OPEN_DAY=null, MODAL=null;
+
+/* ===================== dados derivados ===================== */
+const bestTT=()=>{const a=S.timeTrials.map(t=>t.sec); return a.length?Math.min(...a):null;};
+const baseTT=()=>{const a=[...S.timeTrials].sort((x,y)=>x.date.localeCompare(y.date)); return a.length?a[0].sec:null;};
+function overrideKeyOf(i){ return `${weekKey(todayISO())}:${S.model}:${i}`; }
+function resolveDay(i){
+  const ok=overrideKeyOf(i);
+  if(Object.prototype.hasOwnProperty.call(S.overrides,ok)) return {key:S.overrides[ok], over:true};
+  return {key:MODELS[S.model].week[i], over:false};
+}
+function logThisWeek(dayIdx){
+  const wk=weekKey(todayISO());
+  return S.logs.find(l=>weekKey(l.date)===wk && l.dayIdx===dayIdx && l.model===S.model);
+}
+
+/* ===================== feedback ===================== */
+function feedback(){
+  const out=[]; const wk=weekKey(todayISO());
+  const planned=MODELS[S.model].week.filter(k=>k!=="off").length;
+  const done=S.logs.filter(l=>weekKey(l.date)===wk && l.done).length;
+  out.push({t:"neutral", x:`Adesão da semana: ${done}/${planned} sessões registradas.`});
+
+  const last7=S.logs.filter(l=>(Date.now()-new Date(l.date+"T00:00:00"))/864e5<=7 && l.rpe!=null);
+  const hard=last7.filter(l=>l.rpe>=9).length;
+  const avg=last7.length?last7.reduce((a,l)=>a+l.rpe,0)/last7.length:0;
+  if(hard>=2||avg>=8.5)
+    out.push({t:"warn", x:"Carga alta nos últimos 7 dias. Com o Step 2, proteja sono e nitidez cognitiva — considere transformar a próxima sessão dura em fácil. O plano serve à vida, não o contrário."});
+
+  const b=bestTT();
+  if(b!=null){
+    const gap=b-TARGET_SEC;
+    out.push({t:gap<=0?"good":"neutral",
+      x:gap<=0?`Corrida no alvo: ${clock(b)} (${pace(b)}). 🟢`
+              :`Melhor 3K: ${clock(b)} · ${pace(b)}. Faltam ${clock(gap)} até 15:00 (5:00/km).`});
+  } else {
+    out.push({t:"warn", x:"Sem time-trial de 3K ainda. Cronometre um — sem ele o plano corre sobre chute."});
+  }
+  return out;
+}
+
+/* ===================== render ===================== */
+const app=()=>document.getElementById("app");
+function render(){
+  const b=bestTT(), base=baseTT();
+  let html=`
+  <header>
+    <div class="eyebrow">Prep · Exame de Faixa</div>
+    <h1>Bateria completa até <span style="color:var(--signal)">o exame</span></h1>
+    <div class="sub">3 km/15:00 · 10 barras · 10 dips · 20 flexões · 3 iso · 60 remador</div>
+  </header>
+  ${ladder(b,base)}
+  <nav>${tabBtn("semana","Semana")}${tabBtn("exame","Exame")}${tabBtn("progresso","Progresso")}${tabBtn("evidencia","Evidência")}</nav>
+  <div id="tab">${renderTab()}</div>`;
+  if(TAB!=="evidencia") html+=`<button class="fab" data-act="tt">+ Registrar 3K</button>`;
+  if(MODAL) html+=modal();
+  app().innerHTML=html;
+}
+const tabBtn=(k,l)=>`<button class="${TAB===k?"on":""}" data-tab="${k}">${l}</button>`;
+
+function ladder(b,base){
+  const top=Math.max(base||1080,b||1080,1080);
+  const posPct=s=>((top-s)/(top-TARGET_SEC))*100;
+  const mk=(leftPct,color,label,sub,up)=>`
+    <div style="position:absolute;left:${leftPct}%;top:50%;transform:translate(-50%,-50%);text-align:center">
+      <div style="width:10px;height:10px;border-radius:10px;background:${color};border:2px solid var(--bg);margin:0 auto"></div>
+      <div style="position:absolute;left:50%;transform:translateX(-50%);${up?"bottom":"top"}:14px;white-space:nowrap">
+        <div class="mono" style="font-size:11px;color:${color}">${label}</div>
+        <div class="mono" style="font-size:9px;color:var(--faint);text-transform:uppercase;letter-spacing:1px">${sub}</div>
+      </div></div>`;
+  return `
+  <div class="panel" style="margin-top:14px;padding:16px 18px;position:relative">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <div>
+        <div class="lbl">Melhor 3K atual</div>
+        <div class="mono" style="font-size:34px;font-weight:600;letter-spacing:-1px;color:${b?"var(--text)":"var(--faint)"}">${b?clock(b):"—:—"}</div>
+        <div class="mono" style="font-size:12px;color:var(--muted)">${b?pace(b):"registre um 3K"}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="lbl">Gap</div>
+        <div class="mono" style="font-size:22px;font-weight:600;color:var(--signal)">${b?(b-TARGET_SEC<=0?"0:00":"−"+clock(b-TARGET_SEC)):"—"}</div>
+      </div>
+    </div>
+    <div style="position:relative;height:64px;margin-top:14px">
+      <div style="position:absolute;left:0;right:0;top:50%;height:2px;background:var(--line)"></div>
+      ${mk(100,"var(--signal)","15:00","alvo",true)}
+      ${base!=null?mk(posPct(base),"var(--muted)",clock(base),"base",false):""}
+      ${b!=null&&b!==base?mk(posPct(b),"var(--accent)",clock(b),"hoje",true):""}
+    </div>
+  </div>`;
+}
+
+function renderTab(){
+  if(TAB==="semana")    return tabSemana();
+  if(TAB==="exame")     return tabExame();
+  if(TAB==="progresso") return tabProgresso();
+  return tabEvidencia();
+}
+
+/* ---- Semana ---- */
+function tabSemana(){
+  const m=S.model;
+  let h=`<div style="display:flex;gap:6px">
+    ${["A","B"].map(x=>`<button data-model="${x}" style="flex:1;padding:9px 0;border-radius:9px;
+      border:1px solid ${m===x?"var(--accent)":"var(--line)"};
+      background:${m===x?"rgba(87,182,166,.12)":"transparent"};
+      color:${m===x?"var(--text)":"var(--muted)"};font-weight:600;font-size:14px">Modelo ${x}</button>`).join("")}
+  </div>
+  <div class="mono" style="font-size:11.5px;color:var(--faint);margin:6px 0 0;line-height:1.4">${MODELS[m].note}</div>`;
+
+  h+=`<div style="display:grid;gap:6px;margin-top:12px">`;
+  feedback().forEach(f=>{
+    const col={good:"var(--accent)",warn:"var(--warn)",neutral:"var(--muted)"}[f.t];
+    h+=`<div class="fb ${f.t==="warn"?"warn":""}"><div class="dot" style="background:${col}"></div>
+      <div style="font-size:12.5px;color:${f.t==="neutral"?"var(--muted)":"var(--text)"};line-height:1.45">${f.x}</div></div>`;
+  });
+  h+=`</div>`;
+
+  h+=`<div style="display:grid;gap:8px;margin-top:12px">`;
+  MODELS[m].week.forEach((_,i)=>{ const {key,over}=resolveDay(i); h+=dayCard(i,key,over); });
+  h+=`</div>`;
+  return h;
+}
+function dayCard(i,key,over){
+  const s=SESS[key], log=logThisWeek(i), done=log&&log.done, open=OPEN_DAY===i;
+  let h=`<div class="card ${done?"done":""}">
+    <button class="dayhead" data-day="${i}">
+      <div class="daytag">${DAYS[i]}</div>
+      <div class="stripe" style="background:${s.color}"></div>
+      <div style="flex:1;min-width:0">
+        <div class="sname">${s.name}</div>
+        <div class="splace">${[s.place,over?"ajustado":""].filter(Boolean).join(" · ")}</div>
+      </div>
+      ${done?`<div class="mono" style="font-size:11px;color:var(--accent)">✓ ${log.rpe?"RPE "+log.rpe:"feito"}</div>`:""}
+      <div class="chev" style="transform:${open?"rotate(180deg)":"none"}">▾</div>
+    </button>`;
+  if(open){
+    h+=`<div class="detail">`;
+    if(s.warmup) h+=`<div class="row"><div class="lbl">Aquecimento</div><div class="v">${s.warmup}</div></div>`;
+    if(key==="quality") h+=block("Série principal — rotacione", QSETS.map(q=>({t:q.l,d:q.d})));
+    if(key==="calisLeg"){ h+=block("Pernas — ênfase", LEG_STRENGTH); h+=block("Puxar — a lacuna do Krav", PULL_ONLY); }
+    if(key==="calisUpper"){ h+=block("Puxar + dips + antebraço — o que o Krav não treina", PULLDIPS); h+=block("Pernas — prehab", LEG_PREHAB); }
+    if(s.main) h+=`<div class="row"><div class="lbl">Série</div><div class="v">${s.main}</div></div>`;
+    if(s.cooldown) h+=`<div class="row"><div class="lbl">Soltura</div><div class="v">${s.cooldown}</div></div>`;
+    h+=`<div class="why">${s.why}</div>`;
+    if(key!=="off") h+=`<button class="btn" data-log="${i}" style="margin-top:12px">${done?"Editar registro":"Registrar"}</button>`;
+    /* trocar treino do dia */
+    h+=`<div class="row" style="margin-top:14px"><div class="lbl">Trocar treino de hoje (só esta semana)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">`;
+    SWAP_OPTS.forEach(([k,l])=>{ h+=`<button class="swapchip ${k===key?"on":""}" data-swap="${i}|${k}">${l}</button>`; });
+    h+=`</div>`;
+    if(over) h+=`<button class="swapchip" data-clearswap="${i}" style="margin-top:8px;border-color:var(--faint);color:var(--faint)">↺ Voltar ao plano</button>`;
+    h+=`</div>`;
+    h+=`</div>`;
+  }
+  h+=`</div>`;
+  return h;
+}
+function block(title, items){
+  let h=`<div class="row"><div class="lbl">${title}</div>`;
+  items.forEach(it=>{ h+=`<div class="sub-item"><div class="t">${it.n||it.t}</div><div class="d">${it.s||it.d}</div></div>`; });
+  return h+`</div>`;
+}
+
+/* ---- Exame ---- */
+function tabExame(){
+  let h=`<div style="font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:12px">
+    Cada padrão do exame: onde você está hoje vs. a meta. Toque pra atualizar teu melhor número.</div>
+    <div style="display:grid;gap:8px">`;
+  EXAM.forEach(e=>{
+    let curTxt, pct, met;
+    if(e.kind==="time"){
+      const b=bestTT();
+      curTxt=b?clock(b):"—:—";
+      pct=b?Math.max(0,Math.min(100,(1-(b-TARGET_SEC)/Math.max(1,(baseTT()||b)-TARGET_SEC))*100)):0;
+      if(b!=null&&b<=TARGET_SEC) pct=100;
+      met=b!=null&&b<=TARGET_SEC;
+    } else {
+      const cur=S.standards[e.key]??0;
+      curTxt=`${cur} / ${e.target} ${e.unit}`;
+      pct=Math.min(100,(cur/e.target)*100);
+      met=cur>=e.target;
+    }
+    h+=`<div class="card std">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:600;line-height:1.3">${e.name}</div>
+          <div class="mono" style="font-size:12px;color:${met?"var(--accent)":"var(--muted)"};margin-top:3px">
+            ${e.kind==="time"?`${curTxt} → meta ${e.target}`:curTxt}</div>
+        </div>
+        ${e.kind==="time"
+          ? `<button class="badge" data-act="tt" style="color:var(--signal);border:1px solid var(--signal)">+ 3K</button>`
+          : `<button class="badge" data-std="${e.key}" style="color:var(--accent);border:1px solid var(--accent)">atualizar</button>`}
+      </div>
+      <div class="bar"><i style="width:${pct}%;background:${met?"var(--accent)":"var(--warn)"}"></i></div>
+    </div>`;
+  });
+  return h+`</div>`;
+}
+
+/* ---- Progresso ---- */
+function tabProgresso(){
+  const tts=[...S.timeTrials].sort((a,b)=>a.date.localeCompare(b.date));
+  let h=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <div class="h2">Marcha até 15:00</div>
+    <button class="badge" data-act="tt" style="color:var(--accent);border:1px solid var(--accent);padding:6px 12px;font-size:13px">+ 3K</button></div>`;
+  h+= tts.length? svgChart(tts)
+    : `<div class="empty">Sem time-trials ainda. O primeiro 3K vira a linha de base — e a curva começa a se desenhar.</div>`;
+
+  const recent=[...S.logs].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);
+  h+=healthFeed();
+  h+=`<div class="h2" style="margin-top:22px">Sessões recentes</div>`;
+  if(!recent.length){ h+=`<div class="empty" style="margin-top:8px">Nada registrado. Abra um dia na aba Semana e toque em Registrar.</div>`; }
+  else{
+    h+=`<div style="display:grid;gap:6px;margin-top:8px">`;
+    recent.forEach(l=>{
+      h+=`<div class="card"><div style="padding:9px 12px;display:flex;align-items:center;gap:10px;width:100%">
+        <div class="mono" style="font-size:11px;color:var(--faint);width:42px">${l.date.slice(5)}</div>
+        <div style="flex:1;font-size:13px">${SESS[l.sessKey]?SESS[l.sessKey].name:l.sessKey}
+          ${l.metric?`<span class="mono" style="color:var(--muted);font-size:11.5px"> · ${esc(l.metric)}</span>`:""}</div>
+        ${l.rpe?`<div class="mono" style="font-size:11px;color:${l.rpe>=9?"var(--warn)":"var(--muted)"}">RPE ${l.rpe}</div>`:""}
+      </div></div>`;
+    });
+    h+=`</div>`;
+  }
+  return h;
+}
+function healthFeed(){
+  let h=`<div style="display:flex;justify-content:space-between;align-items:center;margin:22px 0 8px">
+    <div class="h2">Apple Health</div>
+    <button class="badge" data-act="sync" style="color:var(--accent);border:1px solid var(--accent);padding:6px 12px;font-size:13px">↻ sync</button></div>`;
+  if(SYNC.state==="off")     return h+`<div class="empty">${esc(SYNC.msg)}</div>`;
+  if(SYNC.state==="loading") return h+`<div class="empty">Sincronizando…</div>`;
+  if(SYNC.state==="err")     return h+`<div class="empty" style="border-color:rgba(217,164,65,.4);color:var(--warn)">${esc(SYNC.msg)}</div>`;
+  if(!IMPORTED.length)       return h+`<div class="empty">Nenhum treino importado ainda. Quando o Atalho rodar, eles aparecem aqui.</div>`;
+  h+=`<div style="display:grid;gap:6px">`;
+  IMPORTED.slice(0,20).forEach(w=>{
+    const info=hkInfo(w.hk_type);
+    const color={krav:"var(--muted)",corrida:"var(--signal)",caminhada:"var(--warn)",academia:"var(--accent)",circuito:"var(--warn)"}[info.app]||"var(--faint)";
+    const date=(w.start_time||"").slice(5,10);
+    const bits=[];
+    if(w.duration_sec) bits.push(fmtDur(w.duration_sec));
+    if(w.distance_m)   bits.push((w.distance_m/1000).toFixed(2)+" km");
+    if(w.distance_m&&w.duration_sec) bits.push(paceKm(w.duration_sec,w.distance_m));
+    if(w.avg_hr)       bits.push("FC "+Math.round(w.avg_hr));
+    if(w.active_kcal)  bits.push(Math.round(w.active_kcal)+" kcal");
+    h+=`<div class="card"><div style="padding:9px 12px;display:flex;align-items:center;gap:10px">
+      <div class="mono" style="font-size:11px;color:var(--faint);width:42px">${date}</div>
+      <div style="width:3px;height:30px;background:${color};border-radius:3px;flex:0 0 auto"></div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13.5px;font-weight:500">${info.label}</div>
+        <div class="mono" style="font-size:11px;color:var(--muted)">${bits.join(" · ")}</div>
+      </div></div></div>`;
+  });
+  return h+`</div>`;
+}
+function svgChart(tts){
+  const W=480,H=210,pl=46,pr=14,pt=10,pb=24;
+  const xs=tts.map((t,i)=>tts.length>1?pl+(W-pl-pr)*i/(tts.length-1):pl+(W-pl-pr)/2);
+  const maxSec=Math.max(...tts.map(t=>t.sec),TARGET_SEC+60), minSec=840;
+  const y=s=>pt+(H-pt-pb)*(s-minSec)/(maxSec-minSec);
+  const pts=tts.map((t,i)=>`${xs[i].toFixed(1)},${y(t.sec).toFixed(1)}`).join(" ");
+  const yT=y(TARGET_SEC);
+  let grid="";
+  [minSec,(minSec+maxSec)/2,maxSec].forEach(s=>{
+    grid+=`<line x1="${pl}" y1="${y(s)}" x2="${W-pr}" y2="${y(s)}" stroke="#2A363C" stroke-dasharray="2 4"/>
+      <text x="${pl-6}" y="${y(s)+3}" text-anchor="end" fill="#5C6B71" font-size="10" font-family="monospace">${clock(s)}</text>`;
+  });
+  const dots=tts.map((t,i)=>`<circle cx="${xs[i].toFixed(1)}" cy="${y(t.sec).toFixed(1)}" r="3.5" fill="#57B6A6"/>
+    <text x="${xs[i].toFixed(1)}" y="${H-8}" text-anchor="middle" fill="#5C6B71" font-size="9" font-family="monospace">${t.date.slice(5)}</text>`).join("");
+  return `<div class="panel" style="padding:14px 8px 8px">
+    <svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet">
+      ${grid}
+      <line x1="${pl}" y1="${yT}" x2="${W-pr}" y2="${yT}" stroke="#E8633A" stroke-dasharray="4 3"/>
+      <text x="${W-pr}" y="${yT-5}" text-anchor="end" fill="#E8633A" font-size="10" font-family="monospace">15:00</text>
+      ${tts.length>1?`<polyline points="${pts}" fill="none" stroke="#57B6A6" stroke-width="2"/>`:""}
+      ${dots}
+    </svg></div>`;
+}
+
+/* ---- Evidência ---- */
+function tabEvidencia(){
+  let h=`<div class="h2">Auditoria do plano</div>
+    <div style="font-size:12.5px;color:var(--muted);line-height:1.5;margin:6px 0 14px">
+      Cada decisão, sua base e o que ela atende. Onde é julgamento e não estudo, está dito — auditabilidade não esconde o que é opinião.</div>
+    <div style="display:grid;gap:8px">`;
+  const bcol={"evidência":"var(--accent)","julgamento":"var(--warn)","convenção":"var(--muted)"};
+  AUDIT.forEach(a=>{
+    h+=`<div class="card" style="padding:12px 13px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div style="font-size:13.5px;font-weight:600;line-height:1.35">${a.d}</div>
+        <div class="badge" style="color:${bcol[a.b]};border:1px solid ${bcol[a.b]}">${a.b}</div>
+      </div>
+      <div style="font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:6px">${a.w}</div>
+      ${a.r.length?`<div class="mono" style="font-size:10.5px;color:var(--faint);margin-top:6px">ref ${a.r.join(", ")}</div>`:""}
+    </div>`;
+  });
+  h+=`</div><div class="h2" style="margin-top:22px">Referências</div>
+    <ol style="margin:8px 0 0;padding-left:20px;color:var(--muted)">`;
+  REFS.forEach(r=>{h+=`<li style="font-size:11.5px;line-height:1.5;margin-bottom:6px">${r}</li>`;});
+  h+=`</ol><div style="font-size:11px;color:var(--faint);margin-top:16px;line-height:1.5;font-style:italic">
+    Educação geral, não prescrição individual. Você é o médico — calibre contra o teu corpo e o teu contexto.</div>`;
+  return h;
+}
+
+/* ===================== modais ===================== */
+function modal(){
+  if(MODAL.kind==="log")  return logModal();
+  if(MODAL.kind==="tt")   return ttModal();
+  if(MODAL.kind==="std")  return stdModal();
+  return "";
+}
+function sheet(title,body){
+  return `<div class="scrim" data-close="1"><div class="sheet" data-stop="1">
+    <div class="grab"></div>
+    <div style="font-size:16px;font-weight:600;margin-bottom:16px">${title}</div>${body}</div></div>`;
+}
+function logModal(){
+  const i=MODAL.dayIdx, key=resolveDay(i).key, s=SESS[key], ex=logThisWeek(i);
+  const rpe=MODAL.rpe??ex?.rpe??null, metric=MODAL.metric??ex?.metric??"", note=MODAL.note??ex?.note??"";
+  const isRun=s.type==="quality"||s.type==="long";
+  let b=`<div class="lbl">Esforço percebido (RPE)</div><div class="rpe">`;
+  for(let n=1;n<=10;n++) b+=`<button class="${rpe===n?"on":""}" data-rpe="${n}">${n}</button>`;
+  b+=`</div>`;
+  if(isRun) b+=`<div style="margin-top:14px"><div class="lbl">${s.type==="long"?"Distância / tempo (opcional)":"Pace ou tempo das reps (opcional)"}</div>
+    <input class="inp" id="metric" value="${esc(metric)}" placeholder="${s.type==="long"?"ex: 8 km em 56 min":"ex: 5×1000 a 5:20"}"></div>`;
+  b+=`<div style="margin-top:14px"><div class="lbl">Nota (opcional)</div>
+    <input class="inp" id="note" value="${esc(note)}" placeholder="como corpo / cabeça responderam"></div>
+    <button class="primary" data-savelog="1">Marcar como feito</button>`;
+  return sheet(`${DAYS[i]} · ${s.name}`, b);
+}
+function ttModal(){
+  const m=MODAL.m??"", sec=MODAL.sec??"";
+  const valid=m!==""&&sec!==""&&(+sec<60);
+  let preview="";
+  if(valid){const t=+m*60+ +sec; preview=`<div class="mono" style="font-size:12.5px;color:var(--accent);margin-top:10px">${pace(t)} · gap ${t-TARGET_SEC<=0?"0:00":"−"+clock(t-TARGET_SEC)}</div>`;}
+  const b=`<div style="font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:14px">
+      Cronometrado, em condição constante (mesma esteira/percurso). É o número que ancora o plano.</div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <input class="inp mono" id="ttm" inputmode="numeric" value="${m}" placeholder="min" style="text-align:center;font-size:22px">
+      <span class="mono" style="font-size:22px;color:var(--faint)">:</span>
+      <input class="inp mono" id="tts" inputmode="numeric" value="${sec}" placeholder="seg" style="text-align:center;font-size:22px">
+    </div>${preview}
+    <button class="primary" data-savett="1" ${valid?"":"disabled"}>Salvar tempo</button>`;
+  return sheet("Time-trial · 3 km", b);
+}
+function stdModal(){
+  const e=EXAM.find(x=>x.key===MODAL.key);
+  const cur=MODAL.val??(S.standards[e.key]??"");
+  const b=`<div style="font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:14px">
+      Teu melhor número atual em <b style="color:var(--text)">${e.name}</b> (meta ${e.target} ${e.unit}).</div>
+    <input class="inp mono" id="stdval" inputmode="numeric" value="${cur}" placeholder="reps" style="text-align:center;font-size:22px">
+    <button class="primary" data-savestd="1">Salvar</button>`;
+  return sheet(e.name, b);
+}
+
+/* ===================== eventos ===================== */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-tab],[data-model],[data-day],[data-log],[data-act],[data-std],[data-rpe],[data-savelog],[data-savett],[data-savestd],[data-close],[data-stop],[data-swap],[data-clearswap]");
+  if(!t) return;
+  if(t.dataset.stop) return;
+  if(t.dataset.close){ MODAL=null; return render(); }
+  if(t.dataset.tab){ TAB=t.dataset.tab; OPEN_DAY=null; return render(); }
+  if(t.dataset.model){ S.model=t.dataset.model; save(); return render(); }
+  if(t.dataset.day){ const i=+t.dataset.day; OPEN_DAY=OPEN_DAY===i?null:i; return render(); }
+  if(t.dataset.log){ MODAL={kind:"log", dayIdx:+t.dataset.log}; return render(); }
+  if(t.dataset.act==="tt"){ MODAL={kind:"tt"}; return render(); }
+  if(t.dataset.act==="sync"){ return syncHealth(); }
+  if(t.dataset.std){ MODAL={kind:"std", key:t.dataset.std}; return render(); }
+  if(t.dataset.rpe){ MODAL.rpe=+t.dataset.rpe; captureLogInputs(); return render(); }
+
+  if(t.dataset.swap){
+    const [i,k]=t.dataset.swap.split("|");
+    S.overrides[overrideKeyOf(+i)]=k; OPEN_DAY=+i; save(); return render();
+  }
+  if(t.dataset.clearswap){
+    delete S.overrides[overrideKeyOf(+t.dataset.clearswap)]; OPEN_DAY=+t.dataset.clearswap; save(); return render();
+  }
+
+  if(t.dataset.savelog){
+    captureLogInputs();
+    const i=MODAL.dayIdx, key=resolveDay(i).key, s=SESS[key], wk=weekKey(todayISO());
+    S.logs=S.logs.filter(l=>!(weekKey(l.date)===wk && l.dayIdx===i && l.model===S.model));
+    S.logs.push({id:Date.now(),date:todayISO(),dayIdx:i,model:S.model,sessKey:key,type:s.type,done:true,
+      rpe:MODAL.rpe??null, metric:MODAL.metric??"", note:MODAL.note??""});
+    save(); MODAL=null; return render();
+  }
+  if(t.dataset.savett){
+    captureTT();
+    if(MODAL.m===""||MODAL.sec===""||+MODAL.sec>=60) return;
+    S.timeTrials.push({date:todayISO(), sec:+MODAL.m*60+ +MODAL.sec});
+    save(); MODAL=null; return render();
+  }
+  if(t.dataset.savestd){
+    const v=parseInt((document.getElementById("stdval")||{}).value,10);
+    if(!isNaN(v)) S.standards[MODAL.key]=v;
+    save(); MODAL=null; return render();
+  }
+});
+function captureLogInputs(){
+  const m=document.getElementById("metric"); if(m) MODAL.metric=m.value;
+  const n=document.getElementById("note");   if(n) MODAL.note=n.value;
+}
+function captureTT(){
+  const m=document.getElementById("ttm"), s=document.getElementById("tts");
+  if(m) MODAL.m=m.value.replace(/\D/g,"");
+  if(s) MODAL.sec=s.value.replace(/\D/g,"").slice(0,2);
+}
+document.addEventListener("input",e=>{
+  if(e.target.id==="ttm"||e.target.id==="tts"){ captureTT(); render();
+    const el=document.getElementById(e.target.id); if(el){el.focus(); el.setSelectionRange(el.value.length,el.value.length);} }
+});
+
+render();
+syncHealth();
+</script>
+</body>
+</html>
