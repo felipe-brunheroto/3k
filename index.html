@@ -100,7 +100,7 @@ function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){conso
 let S=load();
 
 /* ---- Sync Supabase (Apple Health via Atalhos) ---- */
-const CONFIG={ SUPABASE_URL:"", SUPABASE_ANON_KEY:"" }; /* ← cole tua Project URL e anon key */
+const CONFIG={ SUPABASE_URL:"https://nesmadtqlassoowsczph.supabase.co", SUPABASE_ANON_KEY:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5lc21hZHRxbGFzc29vd3NjenBoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4MjYzNTcsImV4cCI6MjA5NzQwMjM1N30._s0gQNVujRvent6_ldGDJG_VVytCvMpeW3B1vaKrBYQ" }; /* ← cole tua Project URL e anon key */
 let IMPORTED=[]; let SYNC={state:"off", msg:"Sync desligado — preencha CONFIG no topo do arquivo."};
 const HK_MAP={
   "Functional Strength Training":{app:"circuito", label:"Circuito (força funcional)"},
